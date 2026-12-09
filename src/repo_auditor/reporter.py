@@ -1,6 +1,7 @@
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 
 from repo_auditor.models import AuditReport, Severity
 
@@ -11,7 +12,11 @@ def render_report(report: AuditReport) -> None:
     console.print()
     console.print(
         Panel.fit(
-            f"[bold cyan]Repo Auditor Security Report[/bold cyan]\nTarget: [white]{report.target_path.resolve()}[/white]",
+            Text.assemble(
+                ("Repo Auditor Security Report", "bold cyan"),
+                "\nTarget: ",
+                (str(report.target_path.resolve()), "white"),
+            ),
             border_style="cyan",
         )
     )
@@ -49,15 +54,16 @@ def render_report(report: AuditReport) -> None:
             if f.line_number:
                 loc += f":{f.line_number}"
 
-        desc = f"[bold]{f.title}[/bold]\n{f.description}"
+        desc = Text.assemble((f.title, "bold"), "\n", f.description)
         if f.snippet:
-            desc += f"\n[dim italic]{f.snippet}[/dim italic]"
+            desc.append("\n")
+            desc.append(f.snippet, style="dim italic")
 
         table.add_row(
             f"[{f.severity.color}]{f.severity.value}[/{f.severity.color}]",
-            f.category,
+            Text(f.category),
             desc,
-            loc,
+            Text(loc),
         )
 
     console.print(table)
